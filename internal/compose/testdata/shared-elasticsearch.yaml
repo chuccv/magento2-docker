@@ -10,7 +10,7 @@ services:
     environment:
       - discovery.type=single-node
       - xpack.security.enabled=false
-      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+      - ES_JAVA_OPTS=-Xms256m -Xmx512m
     volumes:
       - md-elasticsearch-7.17.14-data:/usr/share/elasticsearch/data
       - md-elasticsearch-7.17.14-plugins:/usr/share/elasticsearch/plugins
@@ -35,7 +35,7 @@ services:
       - discovery.type=single-node
       - DISABLE_INSTALL_DEMO_CONFIG=true
       - DISABLE_SECURITY_PLUGIN=true
-      - OPENSEARCH_JAVA_OPTS=-Xms768m -Xmx768m
+      - OPENSEARCH_JAVA_OPTS=-Xms256m -Xmx512m
     volumes:
       - md-opensearch-2.19.1-data:/usr/share/opensearch/data
       - md-opensearch-2.19.1-plugins:/usr/share/opensearch/plugins

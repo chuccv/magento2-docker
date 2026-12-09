@@ -11,7 +11,7 @@ services:
       - discovery.type=single-node
       - DISABLE_INSTALL_DEMO_CONFIG=true
       - DISABLE_SECURITY_PLUGIN=true
-      - OPENSEARCH_JAVA_OPTS=-Xms768m -Xmx768m
+      - OPENSEARCH_JAVA_OPTS=-Xms256m -Xmx512m
     volumes:
       - md-opensearch-3.0.0-data:/usr/share/opensearch/data
       - md-opensearch-3.0.0-plugins:/usr/share/opensearch/plugins
@@ -36,7 +36,7 @@ services:
       - discovery.type=single-node
       - DISABLE_INSTALL_DEMO_CONFIG=true
       - DISABLE_SECURITY_PLUGIN=true
-      - OPENSEARCH_JAVA_OPTS=-Xms768m -Xmx768m
+      - OPENSEARCH_JAVA_OPTS=-Xms256m -Xmx512m
     volumes:
       - md-opensearch-latest-data:/usr/share/opensearch/data
       - md-opensearch-latest-plugins:/usr/share/opensearch/plugins
