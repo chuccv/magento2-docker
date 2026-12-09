@@ -175,7 +175,9 @@ func staleSearch(r run.Runner, sites []site.Site) ([]Item, error) {
 	var volumes []Item
 	for _, v := range lines(out) {
 		base := strings.TrimSuffix(strings.TrimSuffix(strings.TrimPrefix(v, "md-shared_"), "-data"), "-plugins")
-		if isSearch(base) && !used[base] {
+		if isSearch(base) && strings.HasSuffix(v, "-plugins") && used[base] {
+			volumes = append(volumes, Item{"search-volume", v, "", "search plugins volume no longer mounted"})
+		} else if isSearch(base) && !used[base] {
 			volumes = append(volumes, Item{"search-volume", v, "", "search index of no known site"})
 		}
 	}

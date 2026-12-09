@@ -4,7 +4,7 @@ services:
     entrypoint:
       - sh
       - -c
-      - for p in analysis-icu analysis-phonetic; do ./bin/elasticsearch-plugin list | grep -qx $$p || ./bin/elasticsearch-plugin install --batch $$p; done; exec /bin/tini -- /usr/local/bin/docker-entrypoint.sh eswrapper
+      - keep=' analysis-icu analysis-phonetic '; for r in 1 2 3; do for p in $$(./bin/elasticsearch-plugin list); do case "$$keep" in *" $$p "*) ;; *) ./bin/elasticsearch-plugin remove $$p >/dev/null 2>&1 ;; esac; done; done; for p in $$keep; do ./bin/elasticsearch-plugin list | grep -qx $$p || ./bin/elasticsearch-plugin install --batch $$p; done; exec /bin/tini -- /usr/local/bin/docker-entrypoint.sh eswrapper
     container_name: md-elasticsearch-7.17.14
     restart: "no"
     environment:
@@ -13,7 +13,6 @@ services:
       - ES_JAVA_OPTS=-Xms256m -Xmx512m
     volumes:
       - md-elasticsearch-7.17.14-data:/usr/share/elasticsearch/data
-      - md-elasticsearch-7.17.14-plugins:/usr/share/elasticsearch/plugins
     networks:
       - md
     healthcheck:
@@ -28,7 +27,7 @@ services:
     entrypoint:
       - sh
       - -c
-      - for p in analysis-icu analysis-phonetic; do ./bin/opensearch-plugin list | grep -qx $$p || ./bin/opensearch-plugin install --batch $$p; done; exec ./opensearch-docker-entrypoint.sh opensearch
+      - keep=' analysis-icu analysis-phonetic '; for r in 1 2 3; do for p in $$(./bin/opensearch-plugin list); do case "$$keep" in *" $$p "*) ;; *) ./bin/opensearch-plugin remove $$p >/dev/null 2>&1 ;; esac; done; done; for p in $$keep; do ./bin/opensearch-plugin list | grep -qx $$p || ./bin/opensearch-plugin install --batch $$p; done; exec ./opensearch-docker-entrypoint.sh opensearch
     container_name: md-opensearch-2.19.1
     restart: "no"
     environment:
@@ -38,7 +37,6 @@ services:
       - OPENSEARCH_JAVA_OPTS=-Xms256m -Xmx512m
     volumes:
       - md-opensearch-2.19.1-data:/usr/share/opensearch/data
-      - md-opensearch-2.19.1-plugins:/usr/share/opensearch/plugins
     networks:
       - md
     healthcheck:
@@ -98,7 +96,5 @@ networks:
     name: md
 volumes:
   md-elasticsearch-7.17.14-data: {}
-  md-elasticsearch-7.17.14-plugins: {}
   md-opensearch-2.19.1-data: {}
-  md-opensearch-2.19.1-plugins: {}
   md-xhgui-data: {}

@@ -33,6 +33,11 @@ return [
 ];
 `
 
+func pluginScript(bin string, extra []string) string {
+	keep := strings.Join(append([]string{"analysis-icu", "analysis-phonetic"}, extra...), " ")
+	return fmt.Sprintf("keep=' %[2]s '; for r in 1 2 3; do for p in $$(%[1]s list); do case \"$$keep\" in *\" $$p \"*) ;; *) %[1]s remove $$p >/dev/null 2>&1 ;; esac; done; done; for p in $$keep; do %[1]s list | grep -qx $$p || %[1]s install --batch $$p; done; ", bin, keep)
+}
+
 func RenderShared(searchVersions []string, cfg config.Config, p Paths) ([]byte, error) {
 	ports := cfg.Ports
 	bind := "127.0.0.1:"
@@ -93,7 +98,7 @@ func RenderShared(searchVersions []string, cfg config.Config, p Paths) ([]byte, 
 		if v, ok := strings.CutPrefix(key, "elasticsearch:"); ok {
 			f.Services[name] = service{
 				Image:         "elasticsearch:" + v,
-				Entrypoint:    []string{"sh", "-c", "for p in analysis-icu analysis-phonetic; do ./bin/elasticsearch-plugin list | grep -qx $$p || ./bin/elasticsearch-plugin install --batch $$p; done; exec /bin/tini -- /usr/local/bin/docker-entrypoint.sh eswrapper"},
+				Entrypoint:    []string{"sh", "-c", pluginScript("./bin/elasticsearch-plugin", cfg.SearchPlugins) + "exec /bin/tini -- /usr/local/bin/docker-entrypoint.sh eswrapper"},
 				ContainerName: name,
 				Restart:       "no",
 				Environment: []string{
@@ -101,14 +106,14 @@ func RenderShared(searchVersions []string, cfg config.Config, p Paths) ([]byte, 
 					"xpack.security.enabled=false",
 					"ES_JAVA_OPTS=-Xms256m -Xmx512m",
 				},
-				Volumes:     []string{name + "-data:/usr/share/elasticsearch/data", name + "-plugins:/usr/share/elasticsearch/plugins"},
+				Volumes:     []string{name + "-data:/usr/share/elasticsearch/data"},
 				Networks:    []string{"md"},
 				Healthcheck: health,
 			}
 		} else {
 			f.Services[name] = service{
 				Image:         "opensearchproject/opensearch:" + key,
-				Entrypoint:    []string{"sh", "-c", "for p in analysis-icu analysis-phonetic; do ./bin/opensearch-plugin list | grep -qx $$p || ./bin/opensearch-plugin install --batch $$p; done; exec ./opensearch-docker-entrypoint.sh opensearch"},
+				Entrypoint:    []string{"sh", "-c", pluginScript("./bin/opensearch-plugin", cfg.SearchPlugins) + "exec ./opensearch-docker-entrypoint.sh opensearch"},
 				ContainerName: name,
 				Restart:       "no",
 				Environment: []string{
@@ -117,13 +122,12 @@ func RenderShared(searchVersions []string, cfg config.Config, p Paths) ([]byte, 
 					"DISABLE_SECURITY_PLUGIN=true",
 					"OPENSEARCH_JAVA_OPTS=-Xms256m -Xmx512m",
 				},
-				Volumes:     []string{name + "-data:/usr/share/opensearch/data", name + "-plugins:/usr/share/opensearch/plugins"},
+				Volumes:     []string{name + "-data:/usr/share/opensearch/data"},
 				Networks:    []string{"md"},
 				Healthcheck: health,
 			}
 		}
 		f.Volumes[name+"-data"] = volume{}
-		f.Volumes[name+"-plugins"] = volume{}
 	}
 	return marshal(f)
 }

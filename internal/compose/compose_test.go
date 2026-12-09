@@ -89,7 +89,7 @@ func TestSharedOpensearchDisablesSecurityAndInstallsPlugins(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"DISABLE_INSTALL_DEMO_CONFIG=true", "DISABLE_SECURITY_PLUGIN=true", "opensearch-plugin install --batch", "analysis-icu", "analysis-phonetic", "image: opensearchproject/opensearch:latest", "md-opensearch-latest-plugins:/usr/share/opensearch/plugins", "opensearch-docker-entrypoint.sh"} {
+	for _, want := range []string{"DISABLE_INSTALL_DEMO_CONFIG=true", "DISABLE_SECURITY_PLUGIN=true", "opensearch-plugin install --batch", "analysis-icu", "analysis-phonetic", "image: opensearchproject/opensearch:latest", "opensearch-docker-entrypoint.sh"} {
 		if !strings.Contains(string(out), want) {
 			t.Fatalf("missing %q in\n%s", want, out)
 		}
@@ -268,4 +268,14 @@ func TestRenderSiteRabbitMQ(t *testing.T) {
 		t.Fatal(err)
 	}
 	golden(t, "site-rabbitmq.yaml", out)
+}
+
+func TestSharedSearchPlugins(t *testing.T) {
+	out, err := RenderShared([]string{"3.0.0", "elasticsearch:7.17.14"}, config.Config{SearchPlugins: []string{"opensearch-knn"}}, paths)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n := strings.Count(string(out), "keep=' analysis-icu analysis-phonetic opensearch-knn '"); n != 2 {
+		t.Fatalf("keep list in %d services:\n%s", n, out)
+	}
 }

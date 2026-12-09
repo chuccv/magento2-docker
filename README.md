@@ -128,8 +128,11 @@ Plus `additional_hostnames` (as `<host>.<domain>`) and `additional_fqdns` from t
       phpmyadmin_https: 8037
     bind_all_interfaces: false   # true publishes router ports on 0.0.0.0, default is 127.0.0.1
     domain: md.site              # main domain, sites answer on <name>.<domain>
+    search_plugins: []           # extra OpenSearch/Elasticsearch plugins, e.g. [opensearch-knn, opensearch-ml]
 
 After changing `domain`, each site picks it up on its next `md up` / `md restart`. Base URLs stored in a site's database are not changed.
+
+The shared search containers keep only `analysis-icu`, `analysis-phonetic` and `search_plugins`; every other plugin bundled in the image is removed when the container starts, which saves about 500 MB of RAM on OpenSearch. Add a plugin to `search_plugins` and run `md up` on a site to install it.
 
 ## Cron
 

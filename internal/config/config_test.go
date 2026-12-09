@@ -3,6 +3,7 @@ package config
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -96,5 +97,19 @@ func TestDomain(t *testing.T) {
 	}
 	if c.Domain != "neilcv.work" {
 		t.Fatalf("got %q", c.Domain)
+	}
+}
+
+func TestSearchPlugins(t *testing.T) {
+	d := t.TempDir()
+	if err := os.WriteFile(filepath.Join(d, "config.yaml"), []byte("search_plugins: [opensearch-knn, opensearch-ml]\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	c, err := Load(d)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Join(c.SearchPlugins, ",") != "opensearch-knn,opensearch-ml" {
+		t.Fatalf("got %v", c.SearchPlugins)
 	}
 }

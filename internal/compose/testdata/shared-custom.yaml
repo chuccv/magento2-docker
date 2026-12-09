@@ -4,7 +4,7 @@ services:
     entrypoint:
       - sh
       - -c
-      - for p in analysis-icu analysis-phonetic; do ./bin/opensearch-plugin list | grep -qx $$p || ./bin/opensearch-plugin install --batch $$p; done; exec ./opensearch-docker-entrypoint.sh opensearch
+      - keep=' analysis-icu analysis-phonetic '; for r in 1 2 3; do for p in $$(./bin/opensearch-plugin list); do case "$$keep" in *" $$p "*) ;; *) ./bin/opensearch-plugin remove $$p >/dev/null 2>&1 ;; esac; done; done; for p in $$keep; do ./bin/opensearch-plugin list | grep -qx $$p || ./bin/opensearch-plugin install --batch $$p; done; exec ./opensearch-docker-entrypoint.sh opensearch
     container_name: md-opensearch-3.0.0
     restart: "no"
     environment:
@@ -14,7 +14,6 @@ services:
       - OPENSEARCH_JAVA_OPTS=-Xms256m -Xmx512m
     volumes:
       - md-opensearch-3.0.0-data:/usr/share/opensearch/data
-      - md-opensearch-3.0.0-plugins:/usr/share/opensearch/plugins
     networks:
       - md
     healthcheck:
@@ -29,7 +28,7 @@ services:
     entrypoint:
       - sh
       - -c
-      - for p in analysis-icu analysis-phonetic; do ./bin/opensearch-plugin list | grep -qx $$p || ./bin/opensearch-plugin install --batch $$p; done; exec ./opensearch-docker-entrypoint.sh opensearch
+      - keep=' analysis-icu analysis-phonetic '; for r in 1 2 3; do for p in $$(./bin/opensearch-plugin list); do case "$$keep" in *" $$p "*) ;; *) ./bin/opensearch-plugin remove $$p >/dev/null 2>&1 ;; esac; done; done; for p in $$keep; do ./bin/opensearch-plugin list | grep -qx $$p || ./bin/opensearch-plugin install --batch $$p; done; exec ./opensearch-docker-entrypoint.sh opensearch
     container_name: md-opensearch-latest
     restart: "no"
     environment:
@@ -39,7 +38,6 @@ services:
       - OPENSEARCH_JAVA_OPTS=-Xms256m -Xmx512m
     volumes:
       - md-opensearch-latest-data:/usr/share/opensearch/data
-      - md-opensearch-latest-plugins:/usr/share/opensearch/plugins
     networks:
       - md
     healthcheck:
@@ -99,7 +97,5 @@ networks:
     name: md
 volumes:
   md-opensearch-3.0.0-data: {}
-  md-opensearch-3.0.0-plugins: {}
   md-opensearch-latest-data: {}
-  md-opensearch-latest-plugins: {}
   md-xhgui-data: {}

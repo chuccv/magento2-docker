@@ -16,6 +16,7 @@ type Config struct {
 	Ports             Ports
 	BindAllInterfaces bool
 	Domain            string
+	SearchPlugins     []string
 }
 
 type rawPorts struct {
@@ -44,11 +45,13 @@ func Load(home string) (Config, error) {
 		Ports             rawPorts `yaml:"ports"`
 		BindAllInterfaces bool     `yaml:"bind_all_interfaces"`
 		Domain            string   `yaml:"domain"`
+		SearchPlugins     []string `yaml:"search_plugins"`
 	}
 	if err := yaml.Unmarshal(data, &raw); err != nil {
 		return c, fmt.Errorf("parse %s: %w", path, err)
 	}
 	c.BindAllInterfaces = raw.BindAllInterfaces
+	c.SearchPlugins = raw.SearchPlugins
 	if raw.Domain != "" {
 		c.Domain = strings.ToLower(strings.Trim(raw.Domain, "."))
 	}
