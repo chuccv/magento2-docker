@@ -63,10 +63,10 @@ func newHub(stream streamFunc, sites func() ([]byte, []string)) *hub {
 	return &hub{
 		stream:    stream,
 		sites:     sites,
-		statsGap:  time.Second,
+		statsGap:  5 * time.Second,
 		debounce:  300 * time.Millisecond,
 		retry:     2 * time.Second,
-		stale:     5 * time.Second,
+		stale:     15 * time.Second,
 		heartbeat: 15 * time.Second,
 		subs:      map[chan event]struct{}{},
 		rows:      map[string]timedRow{},
@@ -117,7 +117,7 @@ func (h *hub) broadcast(e event) {
 
 func (h *hub) run(ctx context.Context) {
 	h.refreshSites(ctx, false)
-	go h.loop(ctx, h.onStatsLine, "docker", "stats", "--format", "{{json .}}")
+	go h.pollStats(ctx)
 	changed := make(chan struct{}, 1)
 	go h.loop(ctx, func(string) {
 		select {
@@ -154,6 +154,16 @@ func (h *hub) loop(ctx context.Context, onLine func(string), name string, args .
 		select {
 		case <-ctx.Done():
 		case <-time.After(h.retry):
+		}
+	}
+}
+
+func (h *hub) pollStats(ctx context.Context) {
+	for ctx.Err() == nil {
+		h.stream(ctx, h.onStatsLine, "docker", "stats", "--no-stream", "--format", "{{json .}}")
+		select {
+		case <-ctx.Done():
+		case <-time.After(h.statsGap):
 		}
 	}
 }
