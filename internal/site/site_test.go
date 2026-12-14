@@ -110,6 +110,24 @@ func TestFindByCwdNotFound(t *testing.T) {
 	}
 }
 
+func TestFindByCwdSkipsHome(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	if err := os.MkdirAll(filepath.Join(home, ".md"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(home, ".md", "config.yaml"), []byte("domain: example.test\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	cwd := filepath.Join(home, "brain")
+	if err := os.MkdirAll(cwd, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if s, err := Find("", cwd, nil); err == nil {
+		t.Fatalf("home dir loaded as site %+v", s)
+	}
+}
+
 func TestFindByName(t *testing.T) {
 	www, _ := filepath.Abs(filepath.Join("testdata", "www"))
 	s, err := Find("demo-store", "/", []string{www})

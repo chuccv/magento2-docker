@@ -60,6 +60,9 @@ func scan(dir, name string, depth int) (Site, bool) {
 }
 
 func hasConfig(dir string) bool {
+	if home, err := os.UserHomeDir(); err == nil && dir == home {
+		return false
+	}
 	_, err := os.Stat(filepath.Join(dir, ".ddev", "config.yaml"))
 	return err == nil || HasMDConfig(dir)
 }
